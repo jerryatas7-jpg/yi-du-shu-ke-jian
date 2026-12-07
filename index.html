@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>忆读书 · 互动课件</title>
+<style>
+  :root{
+    --paper:#f7f1e3; --paper2:#fdfaf2; --ink:#2b2620; --ink2:#5c5344;
+    --red:#b03a2e; --red-d:#8e2b21; --teal:#1f5f56; --teal-l:#e3efe9;
+    --gold:#c79a3b; --line:#ddd0b8; --card:#fffdf7;
+    --shadow:0 10px 30px rgba(60,45,20,.14);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:"Noto Sans SC",system-ui,sans-serif;color:var(--ink);
+    background:#bfe0f2 url("assets/bg-classroom.webp") center/cover fixed no-repeat;}
+  button{font-family:inherit;cursor:pointer;min-height:2.25rem}
+  .serif{font-family:"Noto Serif SC",serif}
+  img{max-width:100%}
+
+  header.topbar{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:.6rem;
+    padding:.45rem .8rem;background:rgba(43,38,32,.94);color:#f3ead6;backdrop-filter:blur(6px)}
+  .topbar .brand{font-family:"Noto Serif SC",serif;font-weight:900;font-size:1rem;letter-spacing:.06em;white-space:nowrap}
+  .topbar .brand em{font-style:normal;color:#e8b64c}
+  .topbar .spacer{flex:1}
+  .tbtn{background:#4a4234;color:#f3ead6;border:1px solid #6b5f4a;border-radius:.55rem;padding:.3rem .7rem;font-size:.85rem}
+  .tbtn:hover{background:#5a5040}
+  .timer{display:flex;align-items:center;gap:.45rem;background:#221e18;border:1px solid #6b5f4a;border-radius:.55rem;padding:.28rem .65rem;font-variant-numeric:tabular-nums}
+  .timer b{font-size:1rem;color:#e8b64c}
+  .timer button{background:none;border:none;color:#f3ead6;font-size:.8rem;padding:0 .2rem;min-height:1.6rem}
+  .timer.over b{color:#ff7a6b;animation:blink 1s infinite}
+  @media(max-width:560px){
+    header.topbar{gap:.35rem;padding:.4rem .5rem}
+    .topbar .brand{font-size:.88rem}
+    .topbar .brand em{display:none}
+    .tbtn{padding:.28rem .45rem;font-size:.78rem}
+    .timer{padding:.24rem .45rem;gap:.3rem}
+    .timer b{font-size:.92rem}
+    .stage-wrap{inset:2.9rem 0 3.3rem 0}
+  }
+  @keyframes blink{50%{opacity:.35}}
+
+  .stage-wrap{position:fixed;inset:3.1rem 0 3.4rem 0;display:flex;align-items:center;justify-content:center;padding:.6rem}
+  .stage{position:relative;width:min(1180px,100%);aspect-ratio:16/9;max-height:100%;background:var(--paper2);
+    border-radius:14px;box-shadow:0 14px 40px rgba(30,70,110,.35);overflow:hidden;border:3px solid #ffffff}
+  @media (max-aspect-ratio:4/3){ .stage{aspect-ratio:auto;height:100%} }
+  .slide{position:absolute;inset:0;padding:3.6% 4.6%;display:none;flex-direction:column;overflow-y:auto;
+    background-color:var(--paper2);background-size:cover;background-position:center;background-repeat:no-repeat;
+    background-image:linear-gradient(180deg,rgba(253,250,242,.90),rgba(253,250,242,.94)),url("assets/bg-pattern.webp")}
+  /* 图书角背景：书架在两侧、孩子在左下角，中间留白放内容 */
+  .slide.bg-lib{background-image:linear-gradient(180deg,rgba(253,250,242,.88),rgba(253,250,242,.93)),url("assets/bg-library.webp")}
+  /* 教室背景：彩旗、气球和窗户在边框，两个孩子在下角 */
+  .slide.bg-class{background-image:linear-gradient(180deg,rgba(253,250,242,.87),rgba(253,250,242,.93)),url("assets/bg-classroom.webp")}
+  .slide.active{display:flex;animation:slideIn .45s ease both}
+  @keyframes slideIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  /* 卡通贴纸点缀：每页标题旁的小圆贴 + 角落星星 + 大贴纸 */
+  .slide::before{content:"";position:absolute;top:.45rem;left:.8rem;width:64px;height:28px;opacity:.55;pointer-events:none;z-index:2;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='44' viewBox='0 0 76 44'%3E%3Cpath d='M14 4l2.6 7.4L24 14l-7.4 2.6L14 24l-2.6-7.4L4 14l7.4-2.6z' fill='%23c79a3b'/%3E%3Cpath d='M40 16l1.8 5.2L47 23l-5.2 1.8L40 30l-1.8-5.2L33 23l5.2-1.8z' fill='%23b03a2e'/%3E%3Cpath d='M62 6l1.8 5.2L69 13l-5.2 1.8L62 20l-1.8-5.2L55 13l5.2-1.8z' fill='%231f5f56'/%3E%3Ccircle cx='30' cy='36' r='2.4' fill='%23b03a2e'/%3E%3Ccircle cx='57' cy='34' r='2.4' fill='%23c79a3b'/%3E%3C/svg%3E") center/contain no-repeat}
+  .deco-head{width:3.4rem;height:3.4rem;object-fit:cover;border-radius:50%;border:2.5px solid #fff;background:#fff;
+    box-shadow:0 3px 10px rgba(60,45,20,.20);flex:none}
+  .deco-head.tilt-a{transform:rotate(-5deg)}
+  .deco-head.tilt-b{transform:rotate(5deg)}
+  .deco-float{position:absolute;z-index:3;pointer-events:none;object-fit:cover;background:#fff;
+    border:3px solid #fff;box-shadow:0 8px 20px rgba(60,90,130,.28);animation:bob 3.8s ease-in-out infinite}
+  .float-tl{top:4%;left:3%;width:clamp(84px,13%,148px);aspect-ratio:1;border-radius:50%;--r:-7deg}
+  .float-tr{top:4%;right:3%;width:clamp(96px,15%,168px);aspect-ratio:1;border-radius:50%;--r:6deg;animation-delay:.7s}
+  .float-br{bottom:3.5%;right:2.6%;width:clamp(80px,11%,118px);aspect-ratio:1;border-radius:50%;--r:5deg;animation-delay:1.2s}
+  @keyframes bob{0%,100%{transform:rotate(var(--r,0deg)) translateY(0)}50%{transform:rotate(var(--r,0deg)) translateY(-7px)}}
+  @media(max-width:560px){
+    .deco-head{width:2.55rem;height:2.55rem}
+    .float-tl{width:82px}.float-tr{width:94px}.float-br{width:78px}
+    .slide::before{width:48px;height:21px}
+  }
+  @media print{ .deco-float{display:none!important} .slide::before{display:none!important} }
+
+  .slide .rise{animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  .kicker{display:inline-flex;align-items:center;gap:.5rem;color:var(--red);font-weight:700;font-size:.86rem;letter-spacing:.14em}
+  .kicker::before{content:"";width:1.6rem;height:2px;background:var(--red)}
+  .minute{margin-left:auto;background:var(--teal);color:#fff;border-radius:99px;padding:.22rem .7rem;font-size:.8rem;letter-spacing:.05em}
+  .slide-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.4rem}
+  h1,h2{font-family:"Noto Serif SC",serif;margin:.15em 0}
+  h2{font-size:clamp(1.4rem,3.2vw,2.15rem);font-weight:900}
+  .sub{color:var(--ink2);font-size:clamp(.88rem,1.5vw,1.02rem);line-height:1.7;margin:.2rem 0}
+  .grow{flex:1}
+
+  .cover{align-items:center;justify-content:flex-start;text-align:center;padding-top:3.2%;
+    background-image:linear-gradient(180deg,rgba(253,250,242,.86) 0%,rgba(253,250,242,.62) 34%,rgba(253,250,242,.06) 62%,rgba(253,250,242,0) 78%),url("assets/bg-cover.webp");
+    background-size:cover;background-position:center bottom}
+  .cover .hint{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-radius:99px;
+    padding:.4rem 1rem;box-shadow:0 3px 12px rgba(60,90,130,.18);margin-top:auto}
+  .cover .seal{display:inline-block;background:var(--red);color:#fff;font-family:"Noto Serif SC",serif;
+    padding:.35rem .8rem;border-radius:.4rem;letter-spacing:.3em;font-size:.85rem;transform:rotate(-2deg)}
+  .cover h1{font-size:clamp(3rem,9vw,5.6rem);font-weight:900;letter-spacing:.12em;margin:.25em 0 .1em}
+  .cover .author{font-size:clamp(1.05rem,2.4vw,1.5rem);color:var(--ink2);letter-spacing:.5em}
+  .cover .quote{margin-top:.7rem;font-family:"Noto Serif SC",serif;font-size:clamp(1rem,2.2vw,1.35rem);color:var(--teal)}
+  .cover .meta{margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+  .chip{background:#fff;border:1px solid var(--line);border-radius:99px;padding:.35rem .95rem;font-size:.88rem;color:var(--ink2)}
+  .chip b{color:var(--red)}
+
+  .grid{display:grid;gap:.9rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;box-shadow:0 3px 10px rgba(60,45,20,.06)}
+  .card h3{margin:.1rem 0 .45rem;font-family:"Noto Serif SC",serif;font-size:1.12rem}
+  .card p{margin:.2rem 0;color:var(--ink2);line-height:1.75;font-size:.96rem}
+  .big-btn{background:var(--red);color:#fff;border:none;border-radius:.7rem;padding:.7rem 1.4rem;font-size:1.02rem;font-weight:700;box-shadow:0 4px 0 var(--red-d)}
+  .big-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-d)}
+  .ghost-btn{background:#fff;border:1.5px solid var(--teal);color:var(--teal);border-radius:.7rem;padding:.6rem 1.2rem;font-weight:700}
+  .hint{font-size:.85rem;color:var(--ink2)}
+  .tag{display:inline-block;background:var(--teal-l);color:var(--teal);border-radius:.4rem;padding:.1rem .5rem;font-size:.8rem;font-weight:700}
+
+  /* PPT 式逐步呈现 */
+  .step{opacity:.14;filter:grayscale(.6);transform:translateY(6px);transition:opacity .4s,transform .4s,filter .4s;pointer-events:none}
+  .step.on{opacity:1;filter:none;transform:none;pointer-events:auto}
+  .step-bar{display:flex;align-items:center;gap:.7rem;margin-top:.7rem}
+  .step-count{font-size:.85rem;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+  /* 投票 */
+  .poll{display:grid;gap:.7rem;margin-top:.6rem}
+  .poll-opt{display:flex;align-items:center;gap:.8rem;background:#fff;border:2px solid var(--line);border-radius:12px;
+    padding:.75rem 1rem;text-align:left;font-size:1.02rem;width:100%;transition:border-color .2s,background .2s}
+  .poll-opt:hover{border-color:var(--gold)}
+  .poll-opt .bar-wrap{flex:1;height:.65rem;background:#efe7d3;border-radius:99px;overflow:hidden}
+  .poll-opt .bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.3,1)}
+  .poll-opt .cnt{font-weight:700;color:var(--red);min-width:3.2rem;text-align:right;font-variant-numeric:tabular-nums}
+  .poll-opt.picked{border-color:var(--red);background:#fdf1ec}
+
+  /* 作者页 */
+  .author-layout{display:grid;grid-template-columns:300px 1fr;gap:1rem;margin-top:.5rem;align-items:start}
+  @media(max-width:760px){.author-layout{grid-template-columns:1fr}}
+  .portrait{border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow);display:block;width:100%}
+  .portrait-cap{font-size:.8rem;color:var(--ink2);text-align:center;margin-top:.4rem}
+  .video-links{display:grid;gap:.55rem;margin-top:.6rem}
+  .video-link{display:flex;align-items:center;gap:.7rem;background:#fff;border:2px solid var(--line);border-radius:12px;padding:.6rem .9rem;text-decoration:none;color:var(--ink)}
+  .video-link:hover{border-color:var(--red)}
+  .video-link .play{width:2.3rem;height:2.3rem;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1rem;flex:none}
+  .video-link b{font-size:.98rem}
+  .video-link span{display:block;font-size:.8rem;color:var(--ink2)}
+
+  /* 生字地图 */
+  .char-map{display:grid;grid-template-columns:repeat(7,1fr);gap:.55rem;margin-top:.6rem}
+  @media(max-width:760px){.char-map{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:440px){.char-map{grid-template-columns:repeat(3,1fr)}}
+  .char-cell{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:.55rem .2rem .45rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;min-height:0}
+  .char-cell .big{font-family:"Noto Serif SC",serif;font-size:1.9rem;font-weight:900;line-height:1.15}
+  .char-cell .py{font-size:.78rem;opacity:.85}
+  .char-cell.seen{background:#fff;color:var(--teal);border:2px solid var(--gold)}
+  .char-cell.now{outline:3px solid var(--red);outline-offset:1px}
+  .char-detail{margin-top:.8rem;border-left:6px solid var(--red)}
+  .char-detail .words{font-size:1.05rem;color:var(--ink)}
+  .char-detail .sent{font-family:"Noto Serif SC",serif;color:var(--teal)}
+  .ren-grid{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.55rem}
+  .ren-chip{background:#fff;border:2px solid var(--line);border-radius:99px;padding:.35rem .8rem;font-size:.95rem}
+  .ren-chip b{font-family:"Noto Serif SC",serif;font-size:1.1rem;color:var(--red)}
+  .ren-chip.on{border-color:var(--red);background:#fdf1ec}
+
+  /* 词语 */
+  .word-grid{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.6rem}
+  .word-chip{background:#fff;border:2px solid var(--line);border-radius:.7rem;padding:.5rem .9rem;font-size:1rem;font-family:"Noto Serif SC",serif;font-weight:700}
+  .word-chip.on{border-color:var(--teal);background:var(--teal-l);color:var(--teal)}
+  .word-detail{margin-top:.8rem;min-height:5.2rem}
+
+  /* 多音字 */
+  .poly-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:.6rem}
+  @media(max-width:760px){.poly-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:440px){.poly-grid{grid-template-columns:1fr}}
+  .poly-card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:.9rem;text-align:left;width:100%}
+  .poly-card .big{font-family:"Noto Serif SC",serif;font-size:2.4rem;font-weight:900;color:var(--red);line-height:1}
+  .poly-card .reads{display:none;margin-top:.55rem}
+  .poly-card.open{border-color:var(--red);background:#fff8f2}
+  .poly-card.open .reads{display:block;animation:rise .35s ease both}
+  .poly-card .reads p{margin:.3rem 0;font-size:.92rem;color:var(--ink2);line-height:1.65}
+  .poly-card .reads b{color:var(--teal);font-size:1.02rem}
+  .poly-card .tap{font-size:.78rem;color:#b9a888;margin-top:.4rem;display:block}
+  .poly-card.open .tap{display:none}
+
+  /* 抢答 */
+  .quiz-q{font-family:"Noto Serif SC",serif;font-size:clamp(1.1rem,2.3vw,1.45rem);font-weight:700;margin:.4rem 0 .8rem}
+  .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+  @media(max-width:560px){.quiz-opts{grid-template-columns:1fr}}
+  .quiz-opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:.8rem 1rem;font-size:1rem;text-align:left}
+  .quiz-opt.right{border-color:var(--teal);background:var(--teal-l)}
+  .quiz-opt.wrong{border-color:var(--red);background:#fbeae7;animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .feedback{margin-top:.8rem;font-weight:700;min-height:1.6rem;line-height:1.6}
+  .score{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:700}
+
+  /* 结构图 */
+  .struct{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:.8rem;margin-top:.8rem}
+  @media(max-width:700px){.struct{grid-template-columns:1fr}}
+  .struct .card{cursor:pointer;transition:transform .2s,border-color .2s}
+  .struct .card:hover{transform:translateY(-3px)}
+  .struct .card.open{border-color:var(--red);background:#fff8f2}
+  .struct .body{display:none;margin-top:.4rem}
+  .struct .card.open .body{display:block;animation:rise .35s ease both}
+  .struct .num{font-family:"Noto Serif SC",serif;font-size:1.7rem;color:var(--red);font-weight:900}
+
+  /* 四大名著：四本真实封面分开陈列 */
+  .book-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin-top:.6rem}
+  @media(max-width:760px){.book-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:440px){.book-grid{grid-template-columns:1fr}}
+  .book-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.7rem .75rem .8rem;box-shadow:0 3px 10px rgba(60,45,20,.06);text-align:center}
+  .book-card .cover-btn{background:none;border:none;padding:0;width:100%;min-height:0;display:block}
+  .book-card .cover-btn img{width:100%;height:clamp(8.5rem,26vh,12.5rem);object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;display:block;transition:transform .2s}
+  .book-card .cover-btn:hover img{transform:scale(1.03)}
+  .book-card h3{margin:.55rem 0 .1rem;font-family:"Noto Serif SC",serif;font-size:1.12rem;letter-spacing:.12em}
+  .book-card .auth{margin:0;font-size:.8rem;color:var(--ink2)}
+  .book-card .feel{margin:.45rem 0 0;font-size:.88rem;color:var(--ink2);line-height:1.65;text-align:left}
+  .book-card .feel b{color:var(--red)}
+  .book-card .zoom-hint{margin:.4rem 0 0;font-size:.75rem;color:#b9a888}
+
+  /* 封面放大查看 */
+  .lightbox{position:fixed;inset:0;z-index:90;background:rgba(30,26,20,.93);display:none;align-items:center;justify-content:center;padding:1.2rem}
+  .lightbox.open{display:flex}
+  .lightbox figure{margin:0;text-align:center;max-width:min(92vw,540px)}
+  .lightbox img{max-width:100%;max-height:74vh;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.5);background:#fff}
+  .lightbox figcaption{color:#f3ead6;margin-top:.75rem;line-height:1.75;font-size:.98rem}
+  .lightbox figcaption b{font-family:"Noto Serif SC",serif;font-size:1.1rem;color:#e8b64c}
+  .lb-close{position:absolute;top:1rem;right:1rem}
+
+  /* 时间轴 */
+  .timeline{position:relative;margin-top:1rem;padding:0 .4rem}
+  .timeline::before{content:"";position:absolute;left:0;right:0;top:1.05rem;height:4px;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px}
+  .tl-nodes{display:flex;justify-content:space-between;position:relative}
+  .tl-node{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:.35rem;width:20%;padding:0}
+  .tl-dot{width:2.1rem;height:2.1rem;border-radius:50%;background:#fff;border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--red);transition:transform .2s,background .2s;z-index:1}
+  .tl-node.on .tl-dot{background:var(--red);color:#fff;border-color:var(--red);transform:scale(1.18)}
+  .tl-node .age{font-family:"Noto Serif SC",serif;font-weight:700;font-size:.95rem}
+  .tl-detail{margin-top:1rem;min-height:8.2rem}
+  .tl-detail .card{border-left:6px solid var(--red)}
+
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:.95rem}
+  th{background:var(--teal);color:#fff;padding:.6rem .7rem;text-align:left;font-weight:700}
+  td{padding:.6rem .7rem;border-top:1px solid var(--line);line-height:1.6}
+  tr td:last-child{color:var(--ink2)}
+  .blank{display:inline-block;min-width:5.5rem;border-bottom:2px dashed var(--red);color:transparent;border-radius:.2rem;cursor:pointer;padding:0 .3rem;user-select:none}
+  .blank.show{color:var(--red);font-weight:700;border-bottom-color:transparent;background:#fdf1ec}
+  .blank::after{content:"点我揭晓";font-size:.72rem;color:#b9a888}
+  .blank.show::after{content:""}
+
+  .debate{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:.6rem}
+  @media(max-width:640px){.debate{grid-template-columns:1fr}}
+  .side{border-radius:14px;padding:1rem;color:#fff}
+  .side.yes{background:var(--teal)} .side.no{background:var(--red)}
+  .side h3{font-family:"Noto Serif SC",serif;margin:.1rem 0 .5rem;font-size:1.2rem}
+  .side ul{margin:.3rem 0 .8rem;padding-left:1.15rem;line-height:1.8;font-size:.93rem}
+  .side .vote{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.75);color:#fff;border-radius:.6rem;width:100%;font-weight:700;font-size:1rem;padding:.55rem}
+  .side .vote:active{transform:scale(.98)}
+  .side .vcount{text-align:center;margin-top:.5rem;font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums}
+  .vs-wrap{display:flex;align-items:center;gap:.8rem;margin-top:.9rem}
+  .vs-bar{flex:1;height:1.1rem;border-radius:99px;overflow:hidden;display:flex;background:#e7dcc2}
+  .vs-yes{background:var(--teal);transition:width .6s} .vs-no{background:var(--red);transition:width .6s}
+
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:.9rem;margin-top:.8rem}
+  @media(max-width:700px){.three{grid-template-columns:1fr}}
+  .three .card{text-align:center;cursor:pointer}
+  .three .word{font-family:"Noto Serif SC",serif;font-size:2rem;font-weight:900;color:var(--red)}
+  .three .mean{display:none;margin-top:.5rem}
+  .three .card.open .mean{display:block;animation:rise .35s ease both}
+  .three .card.open{border-color:var(--red)}
+
+  .passport{background:linear-gradient(135deg,#274b8f,#1d3a6e);color:#eef3ff;border-radius:14px;padding:1.1rem 1.2rem;box-shadow:var(--shadow)}
+  .passport h3{font-family:"Noto Serif SC",serif;margin:.1rem 0 .6rem;letter-spacing:.2em}
+  .stamp-row{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.7rem}
+  .stamp{border:2.5px dashed rgba(255,255,255,.55);color:rgba(255,255,255,.75);border-radius:50%;width:5.6rem;height:5.6rem;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.78rem;background:none;transform:rotate(-6deg);transition:all .25s;padding:.3rem;text-align:center}
+  .stamp.got{border-style:solid;border-color:#e8b64c;color:#e8b64c;background:rgba(232,182,76,.12);transform:rotate(-6deg) scale(1.06);font-weight:700}
+
+  nav.bottombar{position:fixed;inset:auto 0 0 0;z-index:50;background:rgba(43,38,32,.94);color:#f3ead6;
+    display:flex;align-items:center;gap:.7rem;padding:.45rem .8rem;backdrop-filter:blur(6px)}
+  .nav-btn{background:var(--red);color:#fff;border:none;border-radius:.6rem;padding:.5rem 1.15rem;font-weight:700;font-size:.95rem}
+  .nav-btn:disabled{opacity:.35;cursor:default}
+  .nav-btn.ghost{background:#4a4234}
+  .dots{display:flex;gap:.32rem;flex:1;justify-content:center;flex-wrap:wrap}
+  .dot{width:.62rem;height:.62rem;border-radius:50%;background:#6b5f4a;border:none;padding:0;min-height:.62rem}
+  .dot.on{background:#e8b64c;transform:scale(1.3)}
+  .pageno{font-variant-numeric:tabular-nums;font-size:.9rem;white-space:nowrap}
+
+  .overview{position:fixed;inset:0;z-index:80;background:rgba(30,26,20,.92);display:none;padding:4.5rem 1rem 1rem;overflow-y:auto}
+  .overview.open{display:block}
+  .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.8rem;max-width:1100px;margin:0 auto}
+  .ov-item{background:var(--paper2);border-radius:10px;padding:.9rem;text-align:left;border:2px solid transparent;width:100%}
+  .ov-item.on{border-color:#e8b64c}
+  .ov-item b{font-family:"Noto Serif SC",serif;display:block;margin-bottom:.25rem}
+  .ov-item span{color:var(--ink2);font-size:.82rem}
+  .ov-close{position:absolute;top:1rem;right:1rem}
+
+  .teacher-note{margin-top:auto;background:#fff8e6;border:1px dashed var(--gold);border-radius:10px;padding:.6rem .9rem;font-size:.86rem;color:#7a5c14;line-height:1.65}
+  .teacher-note b{color:var(--red)}
+  @media print{ header.topbar,nav.bottombar,.overview{display:none!important} .stage-wrap{position:static} .stage{box-shadow:none} .slide{display:flex!important;position:relative;page-break-after:always;min-height:90vh} .step{opacity:1;filter:none;pointer-events:auto} }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">忆读书 <em>· 互动课件</em></div>
+  <div class="spacer"></div>
+  <div class="timer" id="timerBox" title="45 分钟课堂计时">
+    ⏱ <b id="timerText">45:00</b>
+    <button id="timerToggle" type="button">开始</button>
+    <button id="timerReset" type="button">重置</button>
+  </div>
+  <button class="tbtn" id="ovBtn" type="button">总览</button>
+  <button class="tbtn" id="fsBtn" type="button">全屏</button>
+</header>
+
+<div class="stage-wrap">
+  <div class="stage" id="stage">
+
+    <!-- 1 封面 -->
+    <section class="slide cover active">
+      <img class="deco-float float-tl" src="assets/sticker-fox.webp" alt="" />
+      <img class="deco-float float-tr" src="assets/sticker-panda.webp" alt="" />
+      <div class="rise"><span class="seal">第八单元 · 读书</span></div>
+      <h1 class="rise">忆读书</h1>
+      <div class="author rise">冰 心</div>
+      <p class="quote rise">“读书是我生命中最大的快乐。”</p>
+      <div class="meta rise">
+        <span class="chip">统编版五年级上册 · <b>第 24 课</b></span>
+        <span class="chip">课时 <b>45 分钟</b></span>
+        <span class="chip">课型 <b>叙事散文</b></span>
+      </div>
+      <p class="hint rise">像放 PPT 一样上课：点「点我出现」一步步呈现内容；点生字、词语、封面，详解立刻出现。按 → 翻页，空格也可以。</p>
+    </section>
+
+    <!-- 2 导入投票 -->
+    <section class="slide bg-class">
+      <div class="slide-head"><span class="kicker">情境导入</span><span class="minute">0–4 分钟</span><img class="deco-head tilt-a" src="assets/sticker-panda.webp" alt="" /></div>
+      <h2>先来投个票：你最爱读哪一类书？</h2>
+      <p class="sub">举手太慢啦——请每位同学点选一项，全班的选择马上汇成图表。看看我们班的“阅读口味”和冰心奶奶小时候像不像。</p>
+      <div class="poll" id="poll">
+        <button class="poll-opt" data-poll type="button"><span>📖 故事小说</span><span class="bar-wrap"><span class="bar"></span></span><span class="cnt">0 票</span></button>
+        <button class="poll-opt" data-poll type="button"><span>🚀 科普百科</span><span class="bar-wrap"><span class="bar"></span></span><span class="cnt">0 票</span></button>
+        <button class="poll-opt" data-poll type="button"><span>🎨 漫画绘本</span><span class="bar-wrap"><span class="bar"></span></span><span class="cnt">0 票</span></button>
+        <button class="poll-opt" data-poll type="button"><span>🏯 历史名著</span><span class="bar-wrap"><span class="bar"></span></span><span class="cnt">0 票</span></button>
+      </div>
+      <div class="teacher-note"><b>教师引导：</b>冰心七岁就迷上了《三国演义》。今天我们就跟着她，回忆一段“读书的童年”，看看她是怎样一步步爱上读书的。</div>
+    </section>
+
+    <!-- 3 认识冰心：照片 + 视频 -->
+    <section class="slide bg-lib">
+      <div class="slide-head"><span class="kicker">作者名片</span><span class="minute">4–8 分钟</span><img class="deco-head tilt-b" src="assets/sticker-books.webp" alt="" /></div>
+      <h2>认识冰心奶奶：看照片，听故事</h2>
+      <div class="author-layout">
+        <div class="rise">
+          <img class="portrait" src="assets/bingxin-real.jpg" alt="冰心晚年伏案写作的真实照片：白发苍苍的冰心戴着眼镜，在书房里低头写字" />
+          <p class="portrait-cap">冰心晚年伏案写作（真实照片）</p>
+        </div>
+        <div>
+          <div class="card rise">
+            <h3>冰心（1900—1999）</h3>
+            <p>原名<b>谢婉莹</b>，福建长乐人，中国现代著名作家、诗人、翻译家、儿童文学作家。代表作有诗集《繁星》《春水》，散文集《寄小读者》，还有孩子们爱读的《小橘灯》。</p>
+            <p>她活了 99 岁，读书读了一辈子。这篇《忆读书》写于她晚年，是她把一生的读书经验，专门讲给小朋友们听的。笔名“冰心”出自唐诗“一片冰心在玉壶”——心像玉壶里的冰一样纯洁清澈。</p>
+          </div>
+          <div class="video-links rise">
+            <a class="video-link" href="https://www.bilibili.com/en/video/BV15pTLzuEZG/" target="_blank" rel="noopener">
+              <span class="play">▶</span>
+              <span><b>视频 · 《忆读书》课文精讲</b><span>“读书好，多读书，读好书”——点开观看（Bilibili，需联网）</span></span>
+            </a>
+            <a class="video-link" href="https://local.cctv.com/2025/10/30/ARTIpUZoNKSoRGUYsCPdVt22251030.shtml" target="_blank" rel="noopener">
+              <span class="play">▶</span>
+              <span><b>视频 · 纪念冰心诞辰 125 周年</b><span>央视网报道：走近冰心文学馆，看看她读书写作的地方（需联网）</span></span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="teacher-note"><b>互动：</b>看完照片先猜一猜：这位奶奶年轻时最爱读什么书？再播放精讲视频的开头一分钟，带着问题走进课文。</div>
+    </section>
+
+    <!-- 4 生字地图 13 字 -->
+    <section class="slide" data-steps>
+      <div class="slide-head"><span class="kicker">字词闯关 · 一</span><span class="minute">8–13 分钟</span><img class="deco-head tilt-a" src="assets/sticker-fox.webp" alt="" /></div>
+      <h2>生字地图：本课要会写的 13 个字，点哪个学哪个</h2>
+      <p class="sub">舅、津、宴、凯、趣、述、勉、贾、衰、遣、刊、朴、某——点任意一个字，下方立刻出现它的拼音、组词、课文原句和书写贴士。全部点亮才算过关！</p>
+      <div class="char-map step on" id="charMap"></div>
+      <div class="card char-detail step" id="charDetail">
+        <h3 id="cdTitle">先点一个生字试试</h3>
+        <p class="words" id="cdWords">13 个生字都在上面的地图里，点哪个，学哪个。</p>
+        <p class="sent" id="cdSent"></p>
+        <p id="cdTip"></p>
+      </div>
+      <p class="hint step" id="charProgress">已点亮 0 / 13 个生字</p>
+      <div class="step-bar">
+        <button class="big-btn" data-step-btn type="button">点我出现 →</button>
+        <span class="step-count" data-step-count></span>
+      </div>
+    </section>
+
+    <!-- 5 会认字 + 词语 15 -->
+    <section class="slide bg-class" data-steps>
+      <div class="slide-head"><span class="kicker">字词闯关 · 二</span><span class="minute">13–17 分钟</span><img class="deco-head tilt-b" src="assets/sticker-books.webp" alt="" /></div>
+      <h2>会认字补充 + 词语加油站（15 个词语）</h2>
+      <p class="sub">课文里还有一批“会认字”，藏在名著的人名和故事里。点一点，看看你认不认识；再点词语，意思马上出现。</p>
+      <div class="step on">
+        <span class="tag">会认字（点一点自测）</span>
+        <div class="ren-grid" id="renGrid"></div>
+        <p class="hint" id="renHint">提示：斩（三国斩将）、葛（诸葛亮）、浒（水浒传）、鲁（鲁智深）、煞（天罡地煞）、寇（荡寇志）、栩（栩栩如生）、呻（无病而呻）、琐（烦琐）、篇（一篇）。</p>
+      </div>
+      <div class="step">
+        <span class="tag">词语表 · 点词语看意思</span>
+        <div class="word-grid" id="wordGrid"></div>
+        <div class="card word-detail" id="wordDetail"><h3>点上面的任意词语</h3><p>津津有味、公事、一知半解……本课 15 个重点词语都在这里，点哪个，意思出现哪个。</p></div>
+      </div>
+      <div class="step-bar">
+        <button class="big-btn" data-step-btn type="button">点我出现 →</button>
+        <span class="step-count" data-step-count></span>
+      </div>
+    </section>
+
+    <!-- 6 多音字 -->
+    <section class="slide">
+      <div class="slide-head"><span class="kicker">字词闯关 · 三</span><span class="minute">17–20 分钟</span><img class="deco-head tilt-a" src="assets/sticker-owl.webp" alt="" /></div>
+      <h2>多音字四兄弟：传、着、卷、兴，点开看读音</h2>
+      <p class="sub">同一个字，换个场合就换个读音。点开每张卡，对照课文里的原词读一读——读对了，再进入抢答赛！</p>
+      <div class="poly-grid" id="polyGrid"></div>
+      <div class="teacher-note"><b>易错提醒：</b>《水浒传》的“传”读 zhuàn 不读 chuán；“读万卷书”的“卷”读 juàn；“兴趣”的“兴”读 xìng，“兴亡”的“兴”读 xīng。</div>
+    </section>
+
+    <!-- 7 抢答 -->
+    <section class="slide bg-class">
+      <div class="slide-head"><span class="kicker">字词闯关 · 四</span><span class="minute">20–23 分钟</span><img class="deco-head tilt-b" src="assets/sticker-owl.webp" alt="" /></div>
+      <h2>多音字抢答赛 <span class="score" id="scoreText">得分 0 / 0</span></h2>
+      <div id="quizBox">
+        <p class="quiz-q" id="quizQ"></p>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <p class="feedback" id="quizFb"></p>
+        <button class="big-btn" id="quizNext" type="button" style="display:none">下一题 →</button>
+      </div>
+      <div class="teacher-note"><b>玩法：</b>全班一起喊出答案，再请一位同学上来点选。答对有解析，答错也不扣分——抢答重在参与！</div>
+    </section>
+
+    <!-- 8 课文结构 -->
+    <section class="slide" data-steps>
+      <div class="slide-head"><span class="kicker">整体感知</span><span class="minute">23–26 分钟</span><img class="deco-head tilt-b" src="assets/sticker-fox.webp" alt="" /></div>
+      <h2>默读课文：全文可以分成哪三部分？</h2>
+      <p class="sub">先带着问题默读全文，然后用“点我出现”一张一张揭晓，对照检查自己的划分——这就是 PPT 式的逐步呈现。</p>
+      <div class="struct">
+        <div class="card step"><span class="num">壹</span><h3>第 1 自然段</h3><div class="body" style="display:block"><p><b>开篇点题：</b>“读书是我生命中最大的快乐”，一句话引出下文的回忆。</p></div></div>
+        <div class="card step"><span class="num">贰</span><h3>第 2–10 自然段</h3><div class="body" style="display:block"><p><b>读书经历与体会：</b>童年读书经历（2–8 段），后来的读书体会、怎样挑选和比较好书（9–10 段）。这是全文的主体。</p></div></div>
+        <div class="card step"><span class="num">叁</span><h3>第 11–12 自然段</h3><div class="body" style="display:block"><p><b>总结赠言：</b>把多年读书感悟写出来送给儿童——“读书好，多读书，读好书。”</p></div></div>
+      </div>
+      <div class="step-bar">
+        <button class="big-btn" data-step-btn type="button">点我出现 →</button>
+        <span class="step-count" data-step-count></span>
+      </div>
+      <div class="teacher-note"><b>语文要素：</b>本单元要学会“根据需要梳理信息，把握内容要点”。分清三部分，就是梳理的第一步。</div>
+    </section>
+
+    <!-- 9 四大名著封面 -->
+    <section class="slide bg-lib">
+      <div class="slide-head"><span class="kicker">梳理信息 · 一</span><span class="minute">26–30 分钟</span><img class="deco-head tilt-a" src="assets/sticker-books.webp" alt="" /></div>
+      <h2>冰心的书房：四本名著的真实封面，点封面放大看</h2>
+      <p class="sub">这四本书，冰心从小读到老。下面是它们<b>真实的封面</b>，每本下面都有一句冰心对它的感受——点任意一本的封面，就能放大看清。</p>
+      <div class="book-grid rise">
+        <div class="book-card">
+          <button class="cover-btn" type="button" data-cover="assets/book-sanguo.jpg" data-title="《三国演义》 · 〔明〕罗贯中" data-feel="冰心的感受：七岁时一知半解地读，却读得津津有味，还常被书中人物感动得落泪——这是她爱上读书的起点。">
+            <img src="assets/book-sanguo.jpg" alt="《三国演义》真实封面：人民文学出版社黄色封面，黑色大字书名" />
+          </button>
+          <h3>三国演义</h3>
+          <p class="auth">〔明〕罗贯中</p>
+          <p class="feel"><b>冰心的感受：</b>七岁时一知半解地读，却读得津津有味，还常被书中人物感动得落泪——这是她爱上读书的起点。</p>
+          <p class="zoom-hint">🔍 点封面放大看</p>
+        </div>
+        <div class="book-card">
+          <button class="cover-btn" type="button" data-cover="assets/book-shuihu.jpg" data-title="《水浒传》 · 〔明〕施耐庵" data-feel="冰心的感受：这部述说“官迫民反”的书，她尤其欣赏。林冲等人物栩栩如生、个性鲜明，是她心中“好书”的样子。">
+            <img src="assets/book-shuihu.jpg" alt="《水浒传》真实封面：武松打虎图，黑色大字书名" />
+          </button>
+          <h3>水浒传</h3>
+          <p class="auth">〔明〕施耐庵</p>
+          <p class="feel"><b>冰心的感受：</b>这部述说“官迫民反”的书，她尤其欣赏。林冲等人物栩栩如生、个性鲜明，是她心中“好书”的样子。</p>
+          <p class="zoom-hint">🔍 点封面放大看</p>
+        </div>
+        <div class="book-card">
+          <button class="cover-btn" type="button" data-cover="assets/book-honglou.jpg" data-title="《红楼梦》 · 〔清〕曹雪芹" data-feel="冰心的感受：十二三岁开始读贾宝玉、林黛玉的故事；中年以后再读，又有了全新的认识——好书值得一读再读。">
+            <img src="assets/book-honglou.jpg" alt="《红楼梦》真实封面：红色封面，林黛玉人物线描图" />
+          </button>
+          <h3>红楼梦</h3>
+          <p class="auth">〔清〕曹雪芹</p>
+          <p class="feel"><b>冰心的感受：</b>十二三岁开始读贾宝玉、林黛玉的故事；中年以后再读，又有了全新的认识——好书值得一读再读。</p>
+          <p class="zoom-hint">🔍 点封面放大看</p>
+        </div>
+        <div class="book-card">
+          <button class="cover-btn" type="button" data-cover="assets/book-xiyou.jpg" data-title="《西游记》 · 〔明〕吴承恩" data-feel="冰心的感受：晚年她把《西游记》和《封神榜》《荡寇志》比较着读，越比越觉得《西游记》情节精彩、人物鲜活，是真正的好书。">
+            <img src="assets/book-xiyou.jpg" alt="《西游记》真实封面：孙悟空线描图，黑色大字书名" />
+          </button>
+          <h3>西游记</h3>
+          <p class="auth">〔明〕吴承恩</p>
+          <p class="feel"><b>冰心的感受：</b>晚年她把《西游记》和《封神榜》《荡寇志》比较着读，越比越觉得它情节精彩、人物鲜活，是真正的好书。</p>
+          <p class="zoom-hint">🔍 点封面放大看</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 时间轴 -->
+    <section class="slide bg-lib">
+      <div class="slide-head"><span class="kicker">梳理信息 · 二</span><span class="minute">30–33 分钟</span><img class="deco-head tilt-b" src="assets/sticker-panda.webp" alt="" /></div>
+      <h2>冰心的读书时间轴：点一点年龄节点</h2>
+      <div class="timeline">
+        <div class="tl-nodes" id="tlNodes">
+          <button class="tl-node" data-tl="0" type="button"><span class="tl-dot">4</span><span class="age">四岁</span></button>
+          <button class="tl-node" data-tl="1" type="button"><span class="tl-dot">7</span><span class="age">七岁</span></button>
+          <button class="tl-node" data-tl="2" type="button"><span class="tl-dot">12</span><span class="age">十二三岁</span></button>
+          <button class="tl-node" data-tl="3" type="button"><span class="tl-dot">中</span><span class="age">中年以后</span></button>
+          <button class="tl-node" data-tl="4" type="button"><span class="tl-dot">80</span><span class="age">1980 年后</span></button>
+        </div>
+      </div>
+      <div class="tl-detail" id="tlDetail"></div>
+      <div class="teacher-note"><b>互动：</b>每点开一个节点，请一位同学用一句话复述这段经历——谁能把五个节点连起来讲成一个完整的故事？</div>
+    </section>
+
+    <!-- 11 经历表 -->
+    <section class="slide">
+      <div class="slide-head"><span class="kicker">梳理信息 · 三</span><span class="minute">33–36 分钟</span><img class="deco-head tilt-a" src="assets/sticker-fox.webp" alt="" /></div>
+      <h2>读书经历表：先自己填，再点空格对答案</h2>
+      <table>
+        <tr><th style="width:22%">时间</th><th style="width:38%">读的书</th><th>感受 / 收获</th></tr>
+        <tr><td>七岁</td><td>《三国演义》</td><td><span class="blank" data-blank>一知半解，却津津有味，被故事深深吸引</span></td></tr>
+        <tr><td>十二三岁</td><td>《红楼梦》</td><td><span class="blank" data-blank>对书中人物产生兴趣，开始自己品味</span></td></tr>
+        <tr><td>中年以后</td><td>再读《红楼梦》</td><td><span class="blank" data-blank>有了全新认识，读出了小时候读不出的味道</span></td></tr>
+        <tr><td>1980 年后</td><td>《封神榜》《荡寇志》与《西游记》《水浒传》比较着读</td><td><span class="blank" data-blank>学会挑选、比较，认清什么样的书是好书</span></td></tr>
+      </table>
+      <div class="teacher-note"><b>方法点拨：</b>圈画关键词句、分条列出、借助表格——这就是“梳理信息”的三件法宝，正好对应课后第 1 题。</div>
+    </section>
+
+    <!-- 12 好书的标准 -->
+    <section class="slide bg-lib" data-steps>
+      <div class="slide-head"><span class="kicker">品读感悟</span><span class="minute">36–38 分钟</span><img class="deco-head tilt-b" src="assets/sticker-books.webp" alt="" /></div>
+      <h2>冰心眼里，什么样的书是“好书”？</h2>
+      <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:.5rem">
+        <div class="card step"><h3>✅ 让人心动神移的书</h3><p>人物<b>栩栩如生、个性鲜明</b>，故事情节精彩，情感<b>真实质朴</b>——读起来放不下，读完还想读。</p><p class="hint">如《三国演义》里的关羽、诸葛亮，《水浒传》里的林冲。</p></div>
+        <div class="card step"><h3>❌ 让人索然无味的书</h3><p>情节<b>烦琐</b>，人物<b>矫揉造作</b>，词语只是<b>堆砌</b>——读着读着就心生厌倦。</p><p class="hint">如她比较后放下的《封神榜》《荡寇志》。</p></div>
+      </div>
+      <p class="sub step" style="margin-top:.8rem">小组讨论 2 分钟：用这把“尺子”量一量你最近读的一本书——它是好书吗？说出你的理由。</p>
+      <div class="step-bar">
+        <button class="big-btn" data-step-btn type="button">点我出现 →</button>
+        <span class="step-count" data-step-count></span>
+      </div>
+      <div class="teacher-note"><b>教师提示：</b>选书标准没有标准答案，重在“言之有据”：能引用书中人物和情节来说明，就是好发言。</div>
+    </section>
+
+    <!-- 13 辩论 -->
+    <section class="slide bg-class">
+      <div class="slide-head"><span class="kicker">思辨讨论</span><span class="minute">38–41 分钟</span><img class="deco-head tilt-a" src="assets/sticker-owl.webp" alt="" /></div>
+      <h2>小小辩论会：“一知半解地读”，好不好？</h2>
+      <div class="debate">
+        <div class="side yes">
+          <h3>正方：好！</h3>
+          <ul><li>先被故事吸引，才会爱上读书</li><li>不懂的地方，长大重读自然会懂</li><li>冰心自己就是这样读《三国演义》的</li></ul>
+          <button class="vote" data-side="yes" type="button">支持正方 +1</button>
+          <div class="vcount" id="yesCount">0</div>
+        </div>
+        <div class="side no">
+          <h3>反方：不好！</h3>
+          <ul><li>囫囵吞枣，容易误解书的意思</li><li>养成不求甚解的坏习惯</li><li>读书贵在思考，不能只看热闹</li></ul>
+          <button class="vote" data-side="no" type="button">支持反方 +1</button>
+          <div class="vcount" id="noCount">0</div>
+        </div>
+      </div>
+      <div class="vs-wrap"><span class="tag">正方</span><div class="vs-bar"><div class="vs-yes" id="vsYes" style="width:50%"></div><div class="vs-no" id="vsNo" style="width:50%"></div></div><span class="tag">反方</span></div>
+      <div class="teacher-note"><b>结合“阅读链接”：</b>叶圣陶、张天翼等作家小时候也是先“读”进去再慢慢懂的。辩论后请双方各派一名代表，结合自己的读书经历发言（课后第 2 题）。</div>
+    </section>
+
+    <!-- 14 九字赠言 -->
+    <section class="slide">
+      <div class="slide-head"><span class="kicker">总结全文</span><span class="minute">41–43 分钟</span><img class="deco-head tilt-a" src="assets/sticker-panda.webp" alt="" /></div>
+      <h2>九个字，三层意思：点开卡片看答案</h2>
+      <div class="three">
+        <div class="card" data-open><div class="word">读书好</div><p>点我揭晓</p><div class="mean"><p><b>开卷有益。</b>读书是生命中最大的快乐，能给人带来无穷的收获。</p></div></div>
+        <div class="card" data-open><div class="word">多读书</div><p>点我揭晓</p><div class="mean"><p><b>博览群书。</b>读得越多，眼界越宽，比较的眼光也越准。</p></div></div>
+        <div class="card" data-open><div class="word">读好书</div><p>点我揭晓</p><div class="mean"><p><b>择善而读。</b>要读对身心发展有益的书，学会挑选和比较。</p></div></div>
+      </div>
+      <p class="sub serif" style="text-align:center;margin-top:1rem;font-size:1.15rem">这九个字，是冰心对自己一生读书的总结，也是对我们下一代的殷切期望。</p>
+      <div class="teacher-note"><b>互动：</b>全班齐读三遍，一遍比一遍慢——把这句话读进心里。</div>
+    </section>
+
+    <!-- 15 读书护照 + 作业 -->
+    <section class="slide bg-lib">
+      <div class="slide-head"><span class="kicker">拓展收尾</span><span class="minute">43–45 分钟</span><img class="deco-head tilt-b" src="assets/sticker-panda.webp" alt="" /></div>
+      <h2>盖满你的“读书护照”</h2>
+      <div class="grid" style="grid-template-columns:1.15fr 1fr;margin-top:.4rem">
+        <div class="passport rise">
+          <h3>📘 我的读书护照</h3>
+          <p style="margin:.2rem 0;font-size:.92rem;line-height:1.7">这学期每完成一项阅读任务，就请老师（或自己）点亮一枚印章：</p>
+          <div class="stamp-row" id="stamps">
+            <button class="stamp" type="button">读完<br>一本名著</button>
+            <button class="stamp" type="button">重读<br>一本旧书</button>
+            <button class="stamp" type="button">比较<br>两本书</button>
+            <button class="stamp" type="button">分享<br>读书方法</button>
+            <button class="stamp" type="button">做满<br>一张经历表</button>
+          </div>
+          <p class="hint" style="color:#c9d6f5;margin-top:.6rem" id="stampHint">已点亮 0 / 5 枚印章</p>
+        </div>
+        <div class="card rise">
+          <h3>📝 课后作业</h3>
+          <p>1. 回顾、梳理自己搜集到的<b>名人读书方法</b>，填进表格（课后第 3 题）。</p>
+          <p>2. 挑一种最适合自己的方法，坚持用它读完下一本书。</p>
+          <p>3. 为下节课的<b>“读书方法分享会”</b>准备一个 1 分钟发言。</p>
+          <p style="text-align:center;margin-top:.7rem"><button class="big-btn" id="finishBtn" type="button">下课啦，谢谢大家！</button></p>
+          <p class="feedback" id="finishMsg" style="text-align:center;color:var(--red)"></p>
+        </div>
+      </div>
+      <img class="deco-float float-br" src="assets/sticker-owl.webp" alt="" />
+    </section>
+
+  </div>
+</div>
+
+<nav class="bottombar">
+  <button class="nav-btn ghost" id="prevBtn" type="button">← 上一页</button>
+  <div class="dots" id="dots"></div>
+  <span class="pageno" id="pageNo">1 / 15</span>
+  <button class="nav-btn" id="nextBtn" type="button">下一页 →</button>
+</nav>
+
+<div class="overview" id="overview">
+  <button class="tbtn ov-close" id="ovClose" type="button">关闭 ✕</button>
+  <div class="ov-grid" id="ovGrid"></div>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-label="封面放大查看">
+  <button class="tbtn lb-close" id="lbClose" type="button">关闭 ✕</button>
+  <figure>
+    <img id="lbImg" alt="" />
+    <figcaption id="lbCap"></figcaption>
+  </figure>
+</div>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var titles = ['封面','导入投票','认识冰心·照片与视频','生字地图·会写13字','会认字与词语15','多音字四兄弟','多音字抢答赛','课文三部分','四大名著封面','读书时间轴','读书经历表','好书的标准','小小辩论会','九字赠言','读书护照与作业'];
+  var cur = 0;
+  var dotsBox = document.getElementById('dots');
+  var pageNo = document.getElementById('pageNo');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+
+  slides.forEach(function(_, i){
+    var d = document.createElement('button');
+    d.className = 'dot'; d.type = 'button'; d.title = titles[i];
+    d.setAttribute('aria-label', '第' + (i+1) + '页 ' + titles[i]);
+    d.addEventListener('click', function(){ go(i); });
+    dotsBox.appendChild(d);
+  });
+  var ovGrid = document.getElementById('ovGrid');
+  slides.forEach(function(_, i){
+    var b = document.createElement('button');
+    b.className = 'ov-item'; b.type = 'button';
+    b.innerHTML = '<b>第 ' + (i+1) + ' 页 · ' + titles[i] + '</b><span>点击跳转到这一页</span>';
+    b.addEventListener('click', function(){ go(i); toggleOv(false); });
+    ovGrid.appendChild(b);
+  });
+
+  function go(i){
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function(s, j){ s.classList.toggle('active', j === cur); s.scrollTop = 0; });
+    Array.prototype.forEach.call(dotsBox.children, function(d, j){ d.classList.toggle('on', j === cur); });
+    Array.prototype.forEach.call(ovGrid.children, function(d, j){ d.classList.toggle('on', j === cur); });
+    pageNo.textContent = (cur + 1) + ' / ' + slides.length;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === slides.length - 1;
+    nextBtn.textContent = cur === slides.length - 1 ? '已是最后一页' : '下一页 →';
+  }
+  prevBtn.addEventListener('click', function(){ go(cur - 1); });
+  nextBtn.addEventListener('click', function(){ go(cur + 1); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home'){ go(0); }
+    if (e.key === 'End'){ go(slides.length - 1); }
+    if (e.key === 'Escape'){ toggleOv(false); }
+  });
+  var stage = document.getElementById('stage');
+  var tx = null;
+  stage.addEventListener('touchstart', function(e){ tx = e.changedTouches[0].clientX; }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 60){ go(cur + (dx < 0 ? 1 : -1)); }
+    tx = null;
+  }, {passive:true});
+
+  var ov = document.getElementById('overview');
+  function toggleOv(open){ ov.classList.toggle('open', open); }
+  document.getElementById('ovBtn').addEventListener('click', function(){ toggleOv(true); });
+  document.getElementById('ovClose').addEventListener('click', function(){ toggleOv(false); });
+  document.getElementById('fsBtn').addEventListener('click', function(){
+    if (document.fullscreenElement){ document.exitFullscreen(); }
+    else if (document.documentElement.requestFullscreen){ document.documentElement.requestFullscreen(); }
+  });
+
+  /* 45 分钟计时器 */
+  var total = 45 * 60, left = total, running = false, tick = null;
+  var tText = document.getElementById('timerText'), tBox = document.getElementById('timerBox'), tBtn = document.getElementById('timerToggle');
+  function fmt(s){ var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r; }
+  function drawTimer(){ tText.textContent = fmt(Math.max(0, left)); tBox.classList.toggle('over', left <= 0); }
+  tBtn.addEventListener('click', function(){
+    running = !running;
+    tBtn.textContent = running ? '暂停' : '开始';
+    if (running){ tick = setInterval(function(){ left--; drawTimer(); if (left <= 0){ clearInterval(tick); running = false; tBtn.textContent = '开始'; } }, 1000); }
+    else { clearInterval(tick); }
+  });
+  document.getElementById('timerReset').addEventListener('click', function(){
+    clearInterval(tick); running = false; left = total; tBtn.textContent = '开始'; drawTimer();
+  });
+  drawTimer();
+
+  /* PPT 式逐步呈现 */
+  document.querySelectorAll('[data-steps]').forEach(function(slide){
+    var steps = Array.prototype.slice.call(slide.querySelectorAll('.step'));
+    var btn = slide.querySelector('[data-step-btn]');
+    var cnt = slide.querySelector('[data-step-count]');
+    var idx = 0;
+    steps.forEach(function(s){ if (s.classList.contains('on')) idx++; });
+    function draw(){
+      cnt.textContent = '已呈现 ' + idx + ' / ' + steps.length;
+      btn.textContent = idx >= steps.length ? '已全部呈现 ✓' : '点我出现 →';
+      btn.disabled = idx >= steps.length;
+      btn.style.opacity = idx >= steps.length ? '.45' : '1';
+    }
+    btn.addEventListener('click', function(){
+      if (idx < steps.length){ steps[idx].classList.add('on'); idx++; draw(); }
+    });
+    draw();
+  });
+
+  /* 投票 */
+  var pollCounts = [0, 0, 0, 0];
+  document.querySelectorAll('[data-poll]').forEach(function(btn, i){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-poll]').forEach(function(b){ b.classList.remove('picked'); });
+      btn.classList.add('picked');
+      pollCounts[i]++;
+      var sum = pollCounts.reduce(function(a, b){ return a + b; }, 0);
+      document.querySelectorAll('[data-poll]').forEach(function(b, j){
+        b.querySelector('.bar').style.width = (sum ? Math.round(pollCounts[j] / sum * 100) : 0) + '%';
+        b.querySelector('.cnt').textContent = pollCounts[j] + ' 票';
+      });
+    });
+  });
+
+  /* 生字地图：13 个会写字 */
+  var chars = [
+    { c:'舅', py:'jiù', words:'舅父 · 舅舅 · 舅妈', sent:'课文原句：我的舅父杨子敬先生每天晚饭后，必给我们几个表兄妹讲一段故事。', tip:'书写贴士：上半部分笔顺别写乱——冰心的读书故事，就是从听舅父讲故事开始的。' },
+    { c:'津', py:'jīn', words:'津津有味 · 津津乐道 · 津液', sent:'课文原句：我一知半解地读了起来，居然越看越明白，读得津津有味。', tip:'书写贴士：三点水加“聿”。“津”是唾液，津津有味就是读得很有滋味。' },
+    { c:'宴', py:'yàn', words:'宴会 · 设宴 · 宴请 · 盛宴', sent:'认读提示：“宴”是本课会认又会写的字，常和“吃喝聚会”连在一起。', tip:'书写贴士：宝盖头、日、女——屋里有太阳有家人，摆开宴席最安稳。' },
+    { c:'凯', py:'kǎi', words:'凯旋 · 凯歌 · 凯旋而归', sent:'课文原句：我把“凯”念作“岂”，把“诸”念作“者”。——小时候的冰心也读错过字！', tip:'书写贴士：山、豆、几。注意和“岂”（qǐ）区分：凯旋是打胜仗回来唱的歌。' },
+    { c:'趣', py:'qù', words:'兴趣 · 趣味 · 乐趣 · 风趣', sent:'课文原句：因为看《三国演义》引起了我对章回小说的兴趣。', tip:'书写贴士：“走”托着“取”——走着走着就有了趣味，这就是兴趣。' },
+    { c:'述', py:'shù', words:'述说 · 讲述 · 叙述 · 述职', sent:'课文原句：对于那部述说“官迫民反”的《水浒传》尤其欣赏。', tip:'书写贴士：走之底托住“术”。述，就是把事情说出来、写下来。' },
+    { c:'勉', py:'miǎn', words:'勉励 · 勤勉 · 勉强 · 共勉', sent:'课文情感：结尾的九个字，就是冰心对少年儿童的勉励。', tip:'书写贴士：“免”加力——免不了要多用力，勉励自己多读书。' },
+    { c:'贾', py:'jiǎ / gǔ', words:'贾宝玉（jiǎ）· 商贾（gǔ）· 贾姓', sent:'课文人物：《红楼梦》里的贾宝玉——“贾”在这里读 jiǎ，是多音字哦！', tip:'书写贴士：贝字底和钱有关：读 gǔ 时指商人，如“商贾”；作姓氏读 jiǎ。' },
+    { c:'衰', py:'shuāi', words:'衰败 · 盛衰 · 兴亡盛衰 · 衰老', sent:'课文原句：看了书中朝代的兴亡盛衰，我才开始真正读书。', tip:'书写贴士：中间是“衣”被上下包住，笔画多，写时先中间后两边。' },
+    { c:'遣', py:'qiǎn', words:'派遣 · 消遣 · 差遣 · 遣送', sent:'认读提示：“遣”常和“派、送”连用：把人派到别处去做事。', tip:'书写贴士：走之底加“贵”去贝——记住“遣兵遣将”就不容易错。' },
+    { c:'刊', py:'kān', words:'书刊 · 刊物 · 月刊 · 刊登', sent:'课文原句：某年的六一国际儿童节，有个儿童刊物要我写几句指导读书的话。', tip:'书写贴士：干加立刀旁——古代把字刻（刊）在竹简上，所以有刀。' },
+    { c:'朴', py:'pǔ', words:'朴素 · 质朴 · 朴实 · 俭朴', sent:'好书的标准：情感真实质朴的书，最能打动人。', tip:'书写贴士：木字旁加“卜”，只有六画，是 13 个字里最瘦小的一个。' },
+    { c:'某', py:'mǒu', words:'某年 · 某人 · 某种 · 某地', sent:'课文原句：因此，某年的六一国际儿童节……我只写了九个字。', tip:'书写贴士：甘加木——不点名的时候，就用“某”来代替。' }
+  ];
+  var charMap = document.getElementById('charMap');
+  var seenChars = {};
+  chars.forEach(function(item, i){
+    var b = document.createElement('button');
+    b.className = 'char-cell'; b.type = 'button';
+    b.innerHTML = '<span class="big">' + item.c + '</span><span class="py">' + item.py + '</span>';
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.char-cell').forEach(function(x){ x.classList.remove('now'); });
+      b.classList.add('now'); b.classList.add('seen');
+      seenChars[i] = true;
+      document.getElementById('cdTitle').textContent = item.c + ' · ' + item.py;
+      document.getElementById('cdWords').textContent = '组词：' + item.words;
+      document.getElementById('cdSent').textContent = item.sent;
+      document.getElementById('cdTip').textContent = item.tip;
+      var n = Object.keys(seenChars).length;
+      document.getElementById('charProgress').textContent = '已点亮 ' + n + ' / 13 个生字' + (n === 13 ? ' —— 全部点亮，生字地图通关！🏅' : '');
+    });
+    charMap.appendChild(b);
+  });
+
+  /* 会认字 */
+  var ren = [
+    { c:'斩', py:'zhǎn', w:'斩断 · 斩首' }, { c:'葛', py:'gě', w:'诸葛亮 · 葛藤' },
+    { c:'浒', py:'hǔ', w:'水浒传 · 浒苔' }, { c:'鲁', py:'lǔ', w:'鲁智深 · 粗鲁' },
+    { c:'煞', py:'shà', w:'地煞 · 天罡地煞' }, { c:'寇', py:'kòu', w:'荡寇志 · 敌寇' },
+    { c:'栩', py:'xǔ', w:'栩栩如生' }, { c:'呻', py:'shēn', w:'无病而呻 · 呻吟' },
+    { c:'琐', py:'suǒ', w:'烦琐 · 琐事' }, { c:'篇', py:'piān', w:'一篇 · 篇目' }
+  ];
+  var renGrid = document.getElementById('renGrid');
+  ren.forEach(function(item){
+    var b = document.createElement('button');
+    b.className = 'ren-chip'; b.type = 'button';
+    b.innerHTML = '<b>' + item.c + '</b> 点我';
+    b.addEventListener('click', function(){
+      var on = b.classList.toggle('on');
+      b.innerHTML = on ? '<b>' + item.c + '</b> ' + item.py + ' · ' + item.w : '<b>' + item.c + '</b> 点我';
+    });
+    renGrid.appendChild(b);
+  });
+
+  /* 词语 15 */
+  var words = [
+    { w:'津津有味', m:'形容吃东西或读书很有滋味、兴趣很浓。冰心读《三国演义》就是津津有味。' },
+    { w:'公事', m:'公家的、集体的事情。课文中指舅父把讲故事当成每天必做的“公事”。' },
+    { w:'一知半解', m:'知道得不全面，理解得不透彻。冰心七岁读《三国演义》正是一知半解。' },
+    { w:'兴趣', m:'对事物喜爱的情绪。因为《三国演义》，冰心对章回小说有了兴趣。' },
+    { w:'述说', m:'把事情陈说出来。《水浒传》述说的是“官迫民反”的故事。' },
+    { w:'厌烦', m:'嫌麻烦、讨厌。情节烦琐的书，读着读着就让人心生厌烦。' },
+    { w:'朝代', m:'一个王朝统治的时代，如汉朝、唐朝。冰心从书里看朝代的兴亡盛衰。' },
+    { w:'兴亡盛衰', m:'兴起、灭亡、强盛、衰败，形容事物发展的全过程。' },
+    { w:'心动神移', m:'被深深打动、完全沉浸。读到好书时，冰心常常心动神移。' },
+    { w:'索然无味', m:'毫无趣味、枯燥无味。和“津津有味”正好相反。' },
+    { w:'栩栩如生', m:'形容描写或刻画得十分生动，像活的一样。好书里的人物栩栩如生。' },
+    { w:'无病而呻', m:'没有病却哼哼，讽刺矫揉造作、没有真情实感的文章。' },
+    { w:'矫揉造作', m:'故意做作、不自然。冰心不喜欢矫揉造作的书。' },
+    { w:'烦琐', m:'繁杂琐碎。情节烦琐是“坏书”的毛病之一。' },
+    { w:'堆砌', m:'把词句胡乱堆积在一起。只会堆砌词句，写不出好文章。' }
+  ];
+  var wordGrid = document.getElementById('wordGrid');
+  words.forEach(function(item){
+    var b = document.createElement('button');
+    b.className = 'word-chip'; b.type = 'button'; b.textContent = item.w;
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.word-chip').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      document.getElementById('wordDetail').innerHTML = '<h3>' + item.w + '</h3><p>' + item.m + '</p>';
+    });
+    wordGrid.appendChild(b);
+  });
+
+  /* 多音字四兄弟 */
+  var polys = [
+    { c:'传', rows:[['chuán','传说 · 流传 · 宣传'],['zhuàn','传记 · 自传 · 《水浒传》《三国演义》人物传']], note:'课文考点：《水浒传》的“传”读 zhuàn，指记载人物故事的作品。' },
+    { c:'着', rows:[['zhuó','着装 · 着力 · 着手'],['zháo','着急 · 着凉 · 睡不着'],['zhe','看着 · 读着 · 比较着读']], note:'课文原词：冰心“挑选、比较着读”——这里的“着”读 zhe。' },
+    { c:'卷', rows:[['juàn','书卷 · 卷轴 · 读万卷书'],['juǎn','卷起 · 卷尺 · 狂风卷浪']], note:'课文原句：“读万卷书”里的“卷”读 juàn，指书籍。' },
+    { c:'兴', rows:[['xīng','兴亡 · 兴盛 · 兴衰'],['xìng','兴趣 · 高兴 · 兴致']], note:'一字两读都在课文里：“兴趣”读 xìng，“兴亡盛衰”读 xīng。' }
+  ];
+  var polyGrid = document.getElementById('polyGrid');
+  polys.forEach(function(item){
+    var b = document.createElement('button');
+    b.className = 'poly-card'; b.type = 'button';
+    var rows = item.rows.map(function(r){ return '<p><b>' + r[0] + '</b>　' + r[1] + '</p>'; }).join('');
+    b.innerHTML = '<span class="big">' + item.c + '</span><span class="reads">' + rows + '<p style="color:var(--red)">' + item.note + '</p></span><span class="tap">点击展开读音</span>';
+    b.addEventListener('click', function(){ b.classList.toggle('open'); });
+    polyGrid.appendChild(b);
+  });
+
+  /* 抢答 */
+  var quiz = [
+    { q: '“传”在《水浒传》里读哪个音？', opts: ['chuán（传说）', 'zhuàn（传记）'], right: 1,
+      why: '对啦！记载人物故事的作品叫“传”，读 zhuàn，如传记、自传、《水浒传》。' },
+    { q: '“读万卷书”中“卷”读哪个音？', opts: ['juàn（书卷）', 'juǎn（卷起）'], right: 0,
+      why: '对啦！表示书籍的“卷”读 juàn；把东西卷起来才读 juǎn。' },
+    { q: '“引起了我的兴趣”中“兴”读哪个音？', opts: ['xīng（兴亡）', 'xìng（兴趣）'], right: 1,
+      why: '对啦！“兴趣、高兴”读 xìng；“兴亡、兴盛”才读 xīng。' },
+    { q: '“比较着读”中“着”读哪个音？', opts: ['zhe（轻声）', 'zháo（着急）'], right: 0,
+      why: '对啦！跟在动词后面表示动作正在进行，读轻声 zhe，如看着、读着。' },
+    { q: '“津津有味”中“津”的意思是？', opts: ['口水、唾液', '渡口、码头'], right: 0,
+      why: '对啦！“津”是唾液，津津有味就是读得很有滋味、兴趣浓厚。' },
+    { q: '下面哪个词写错了？', opts: ['矫揉造作', '一知半结'], right: 1,
+      why: '对啦！是“一知半解”——知道得不全面，理解得不透彻。' }
+  ];
+  var qi = 0, answered = 0, correct = 0;
+  var qQ = document.getElementById('quizQ'), qOpts = document.getElementById('quizOpts'),
+      qFb = document.getElementById('quizFb'), qNext = document.getElementById('quizNext'),
+      scoreText = document.getElementById('scoreText');
+  function drawQuiz(){
+    var item = quiz[qi];
+    qQ.textContent = '第 ' + (qi + 1) + ' 题：' + item.q;
+    qOpts.innerHTML = ''; qFb.textContent = ''; qNext.style.display = 'none';
+    item.opts.forEach(function(text, i){
+      var b = document.createElement('button');
+      b.className = 'quiz-opt'; b.type = 'button'; b.textContent = text;
+      b.addEventListener('click', function(){
+        if (b.dataset.done) return;
+        Array.prototype.forEach.call(qOpts.children, function(x){ x.dataset.done = '1'; });
+        answered++;
+        if (i === item.right){ b.classList.add('right'); correct++; qFb.style.color = 'var(--teal)'; qFb.textContent = '🎉 ' + item.why; }
+        else { b.classList.add('wrong'); qOpts.children[item.right].classList.add('right'); qFb.style.color = 'var(--red)'; qFb.textContent = '再想想——' + item.why; }
+        scoreText.textContent = '得分 ' + correct + ' / ' + answered;
+        qNext.style.display = qi < quiz.length - 1 ? '' : 'none';
+        if (qi === quiz.length - 1){ qFb.textContent += ' 抢答结束，全班鼓掌！👏'; }
+      });
+      qOpts.appendChild(b);
+    });
+  }
+  qNext.addEventListener('click', function(){ qi = Math.min(qi + 1, quiz.length - 1); drawQuiz(); });
+  drawQuiz();
+
+  /* 四大名著：点封面放大看 */
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lbImg');
+  var lbCap = document.getElementById('lbCap');
+  document.querySelectorAll('[data-cover]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      lbImg.src = btn.getAttribute('data-cover');
+      lbImg.alt = btn.getAttribute('data-title') + '真实封面（放大）';
+      lbCap.innerHTML = '<b>' + btn.getAttribute('data-title') + '</b><br>' + btn.getAttribute('data-feel');
+      lb.classList.add('open');
+    });
+  });
+  function closeLb(){ lb.classList.remove('open'); }
+  document.getElementById('lbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', function(e){ if (e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeLb(); });
+
+  /* 时间轴 */
+  var tlData = [
+    { t: '四岁 · 启蒙', b: '母亲开始教她读国文教科书。小小的冰心，从认字开始，推开了读书世界的大门。' },
+    { t: '七岁 · 痴迷故事', b: '太喜欢听舅父讲故事了！等不及大人讲，她自己捧起《三国演义》读起来——虽然一知半解，却读得津津有味，还常被书中的人物感动得落泪。' },
+    { t: '十二三岁 · 走进《红楼梦》', b: '开始读《红楼梦》，贾宝玉、林黛玉走进了她的生活。同一本书，年纪不同，读出的味道也不同。' },
+    { t: '中年以后 · 重读经典', b: '再读《红楼梦》，她有了全新的认识——好书值得一读再读，每读一遍都有新收获。' },
+    { t: '1980 年后 · 读万卷书', b: '她挑选、比较着读了很多书：把《封神榜》《荡寇志》和《西游记》《水浒传》放在一起比，慢慢摸清了“好书”的标准。' }
+  ];
+  var tlDetail = document.getElementById('tlDetail');
+  function showTl(i){
+    document.querySelectorAll('.tl-node').forEach(function(n, j){ n.classList.toggle('on', j === i); });
+    tlDetail.innerHTML = '<div class="card"><h3>' + tlData[i].t + '</h3><p>' + tlData[i].b + '</p></div>';
+  }
+  document.querySelectorAll('.tl-node').forEach(function(n){
+    n.addEventListener('click', function(){ showTl(parseInt(n.dataset.tl, 10)); });
+  });
+  showTl(1);
+
+  document.querySelectorAll('[data-blank]').forEach(function(b){
+    b.addEventListener('click', function(){ b.classList.toggle('show'); });
+  });
+  document.querySelectorAll('[data-open]').forEach(function(c){
+    c.addEventListener('click', function(){ c.classList.toggle('open'); });
+  });
+
+  /* 辩论投票 */
+  var votes = { yes: 0, no: 0 };
+  function drawVotes(){
+    document.getElementById('yesCount').textContent = votes.yes;
+    document.getElementById('noCount').textContent = votes.no;
+    var sum = votes.yes + votes.no;
+    var yp = sum ? Math.round(votes.yes / sum * 100) : 50;
+    document.getElementById('vsYes').style.width = yp + '%';
+    document.getElementById('vsNo').style.width = (100 - yp) + '%';
+  }
+  document.querySelectorAll('[data-side]').forEach(function(btn){
+    btn.addEventListener('click', function(){ votes[btn.dataset.side]++; drawVotes(); });
+  });
+  drawVotes();
+
+  /* 读书护照 */
+  var stamps = 0;
+  document.querySelectorAll('.stamp').forEach(function(s){
+    s.addEventListener('click', function(){
+      var got = s.classList.toggle('got');
+      stamps += got ? 1 : -1;
+      document.getElementById('stampHint').textContent = '已点亮 ' + stamps + ' / 5 枚印章' + (stamps === 5 ? ' —— 护照盖满啦，你就是读书小达人！🏅' : '');
+    });
+  });
+  document.getElementById('finishBtn').addEventListener('click', function(){
+    document.getElementById('finishMsg').textContent = '🎉 读书好，多读书，读好书——下课！';
+  });
+
+  go(0);
+})();
+</script>
+</body>
+</html>
