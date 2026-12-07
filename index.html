@@ -39,15 +39,15 @@
     .tbtn{padding:.28rem .45rem;font-size:.78rem}
     .timer{padding:.24rem .45rem;gap:.3rem}
     .timer b{font-size:.92rem}
-    .stage-wrap{inset:2.9rem 0 3.3rem 0}
   }
   @keyframes blink{50%{opacity:.35}}
 
-  .stage-wrap{position:fixed;inset:3.1rem 0 3.4rem 0;display:flex;align-items:center;justify-content:center;padding:.6rem}
-  .stage{position:relative;width:min(1180px,100%);aspect-ratio:16/9;max-height:100%;background:var(--paper2);
-    border-radius:14px;box-shadow:0 14px 40px rgba(30,70,110,.35);overflow:hidden;border:3px solid #ffffff}
-  @media (max-aspect-ratio:4/3){ .stage{aspect-ratio:auto;height:100%} }
-  .slide{position:absolute;inset:0;padding:3.6% 4.6%;display:none;flex-direction:column;overflow-y:auto;
+  /* 横屏放映：舞台按 16:9 锁死比例，取满整个视口（一屏一页）；顶栏/底栏悬浮在画面上下沿 */
+  .stage-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:0}
+  .stage{position:relative;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);
+    height:min(100vh,56.25vw);height:min(100dvh,56.25vw);background:var(--paper2);
+    border-radius:0;box-shadow:none;overflow:hidden;border:none}
+  .slide{position:absolute;inset:0;padding:3.9rem 4.6% 4.1rem;display:none;flex-direction:column;overflow-y:auto;
     background-color:var(--paper2);background-size:cover;background-position:center;background-repeat:no-repeat;
     background-image:linear-gradient(180deg,rgba(253,250,242,.90),rgba(253,250,242,.94)),url("assets/bg-pattern.webp")}
   /* 图书角背景：书架在两侧、孩子在左下角，中间留白放内容 */
@@ -56,6 +56,16 @@
   .slide.bg-class{background-image:linear-gradient(180deg,rgba(253,250,242,.87),rgba(253,250,242,.93)),url("assets/bg-classroom.webp")}
   .slide.active{display:flex;animation:slideIn .45s ease both}
   @keyframes slideIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  /* 矮屏（手机横屏）：顶/底栏离内容近，收窄上下留白 */
+  @media (max-height:500px){ .slide{padding:3.25rem 4% 3.65rem} }
+  /* 竖屏手机：舞台是居中的 16:9 横带，顶/底栏不压画面，留白收小，并提示横屏 */
+  .rotate-hint{display:none}
+  @media (orientation:portrait) and (max-width:700px){
+    .slide{padding:1.1rem 4% 1.1rem}
+    .rotate-hint{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:4.3rem;z-index:60;
+      background:rgba(43,38,32,.94);color:#f3ead6;border:1px solid #6b5f4a;border-radius:99px;
+      padding:.45rem 1rem;font-size:.85rem;pointer-events:none;white-space:nowrap}
+  }
   /* 卡通贴纸点缀：每页标题旁的小圆贴 + 角落星星 + 大贴纸 */
   .slide::before{content:"";position:absolute;top:.45rem;left:.8rem;width:64px;height:28px;opacity:.55;pointer-events:none;z-index:2;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='44' viewBox='0 0 76 44'%3E%3Cpath d='M14 4l2.6 7.4L24 14l-7.4 2.6L14 24l-2.6-7.4L4 14l7.4-2.6z' fill='%23c79a3b'/%3E%3Cpath d='M40 16l1.8 5.2L47 23l-5.2 1.8L40 30l-1.8-5.2L33 23l5.2-1.8z' fill='%23b03a2e'/%3E%3Cpath d='M62 6l1.8 5.2L69 13l-5.2 1.8L62 20l-1.8-5.2L55 13l5.2-1.8z' fill='%231f5f56'/%3E%3Ccircle cx='30' cy='36' r='2.4' fill='%23b03a2e'/%3E%3Ccircle cx='57' cy='34' r='2.4' fill='%23c79a3b'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -89,7 +99,7 @@
   .sub{color:var(--ink2);font-size:clamp(.88rem,1.5vw,1.02rem);line-height:1.7;margin:.2rem 0}
   .grow{flex:1}
 
-  .cover{align-items:center;justify-content:flex-start;text-align:center;padding-top:3.2%;
+  .cover{align-items:center;justify-content:flex-start;text-align:center;padding-top:4rem;
     background-image:linear-gradient(180deg,rgba(253,250,242,.86) 0%,rgba(253,250,242,.62) 34%,rgba(253,250,242,.06) 62%,rgba(253,250,242,0) 78%),url("assets/bg-cover.webp");
     background-size:cover;background-position:center bottom}
   .cover .hint{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-radius:99px;
@@ -291,7 +301,7 @@
 
   .teacher-note{margin-top:auto;background:#fff8e6;border:1px dashed var(--gold);border-radius:10px;padding:.6rem .9rem;font-size:.86rem;color:#7a5c14;line-height:1.65}
   .teacher-note b{color:var(--red)}
-  @media print{ header.topbar,nav.bottombar,.overview{display:none!important} .stage-wrap{position:static} .stage{box-shadow:none} .slide{display:flex!important;position:relative;page-break-after:always;min-height:90vh} .step{opacity:1;filter:none;pointer-events:auto} }
+  @media print{ header.topbar,nav.bottombar,.overview,.rotate-hint{display:none!important} .stage-wrap{position:static} .stage{box-shadow:none;width:100%;height:auto} .slide{display:flex!important;position:relative;page-break-after:always;min-height:90vh;padding:3.6% 4.6%} .step{opacity:1;filter:none;pointer-events:auto} }
 </style>
 </head>
 <body>
@@ -609,6 +619,8 @@
 
   </div>
 </div>
+
+<div class="rotate-hint">📱 把手机横过来，课件会铺满整个屏幕</div>
 
 <nav class="bottombar">
   <button class="nav-btn ghost" id="prevBtn" type="button">← 上一页</button>
