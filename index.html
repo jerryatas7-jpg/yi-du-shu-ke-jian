@@ -28,6 +28,15 @@
   .topbar .spacer{flex:1}
   .tbtn{background:#4a4234;color:#f3ead6;border:1px solid #6b5f4a;border-radius:.55rem;padding:.3rem .7rem;font-size:.85rem}
   .tbtn:hover{background:#5a5040}
+  a.tbtn.dl{background:var(--red);border-color:var(--red-d);color:#fff;text-decoration:none;font-weight:700;
+    display:inline-flex;align-items:center;min-height:2.25rem}
+  a.tbtn.dl:hover{background:var(--red-d)}
+  .dl-toast{position:fixed;left:50%;bottom:4.4rem;transform:translateX(-50%) translateY(16px);z-index:95;
+    background:rgba(43,38,32,.96);color:#f3ead6;border:1px solid #6b5f4a;border-radius:.7rem;
+    padding:.7rem 1.1rem;font-size:.92rem;line-height:1.55;max-width:min(92vw,480px);text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+  .dl-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .dl-toast b{color:#e8b64c}
   .timer{display:flex;align-items:center;gap:.45rem;background:#221e18;border:1px solid #6b5f4a;border-radius:.55rem;padding:.28rem .65rem;font-variant-numeric:tabular-nums}
   .timer b{font-size:1rem;color:#e8b64c}
   .timer button{background:none;border:none;color:#f3ead6;font-size:.8rem;padding:0 .2rem;min-height:1.6rem}
@@ -39,15 +48,15 @@
     .tbtn{padding:.28rem .45rem;font-size:.78rem}
     .timer{padding:.24rem .45rem;gap:.3rem}
     .timer b{font-size:.92rem}
-    .stage-wrap{inset:2.9rem 0 3.3rem 0}
   }
   @keyframes blink{50%{opacity:.35}}
 
-  .stage-wrap{position:fixed;inset:3.1rem 0 3.4rem 0;display:flex;align-items:center;justify-content:center;padding:.6rem}
-  .stage{position:relative;width:min(1180px,100%);aspect-ratio:16/9;max-height:100%;background:var(--paper2);
-    border-radius:14px;box-shadow:0 14px 40px rgba(30,70,110,.35);overflow:hidden;border:3px solid #ffffff}
-  @media (max-aspect-ratio:4/3){ .stage{aspect-ratio:auto;height:100%} }
-  .slide{position:absolute;inset:0;padding:3.6% 4.6%;display:none;flex-direction:column;overflow-y:auto;
+  /* 横屏放映：舞台按 16:9 锁死比例，取满整个视口（一屏一页）；顶栏/底栏悬浮在画面上下沿 */
+  .stage-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:0}
+  .stage{position:relative;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);
+    height:min(100vh,56.25vw);height:min(100dvh,56.25vw);background:var(--paper2);
+    border-radius:0;box-shadow:none;overflow:hidden;border:none}
+  .slide{position:absolute;inset:0;padding:3.9rem 4.6% 4.1rem;display:none;flex-direction:column;overflow-y:auto;
     background-color:var(--paper2);background-size:cover;background-position:center;background-repeat:no-repeat;
     background-image:linear-gradient(180deg,rgba(253,250,242,.90),rgba(253,250,242,.94)),url("assets/bg-pattern.webp")}
   /* 图书角背景：书架在两侧、孩子在左下角，中间留白放内容 */
@@ -56,6 +65,16 @@
   .slide.bg-class{background-image:linear-gradient(180deg,rgba(253,250,242,.87),rgba(253,250,242,.93)),url("assets/bg-classroom.webp")}
   .slide.active{display:flex;animation:slideIn .45s ease both}
   @keyframes slideIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+  /* 矮屏（手机横屏）：顶/底栏离内容近，收窄上下留白 */
+  @media (max-height:500px){ .slide{padding:3.25rem 4% 3.65rem} }
+  /* 竖屏手机：舞台是居中的 16:9 横带，顶/底栏不压画面，留白收小，并提示横屏 */
+  .rotate-hint{display:none}
+  @media (orientation:portrait) and (max-width:700px){
+    .slide{padding:1.1rem 4% 1.1rem}
+    .rotate-hint{display:block;position:fixed;left:50%;transform:translateX(-50%);bottom:4.3rem;z-index:60;
+      background:rgba(43,38,32,.94);color:#f3ead6;border:1px solid #6b5f4a;border-radius:99px;
+      padding:.45rem 1rem;font-size:.85rem;pointer-events:none;white-space:nowrap}
+  }
   /* 卡通贴纸点缀：每页标题旁的小圆贴 + 角落星星 + 大贴纸 */
   .slide::before{content:"";position:absolute;top:.45rem;left:.8rem;width:64px;height:28px;opacity:.55;pointer-events:none;z-index:2;
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='44' viewBox='0 0 76 44'%3E%3Cpath d='M14 4l2.6 7.4L24 14l-7.4 2.6L14 24l-2.6-7.4L4 14l7.4-2.6z' fill='%23c79a3b'/%3E%3Cpath d='M40 16l1.8 5.2L47 23l-5.2 1.8L40 30l-1.8-5.2L33 23l5.2-1.8z' fill='%23b03a2e'/%3E%3Cpath d='M62 6l1.8 5.2L69 13l-5.2 1.8L62 20l-1.8-5.2L55 13l5.2-1.8z' fill='%231f5f56'/%3E%3Ccircle cx='30' cy='36' r='2.4' fill='%23b03a2e'/%3E%3Ccircle cx='57' cy='34' r='2.4' fill='%23c79a3b'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -89,7 +108,7 @@
   .sub{color:var(--ink2);font-size:clamp(.88rem,1.5vw,1.02rem);line-height:1.7;margin:.2rem 0}
   .grow{flex:1}
 
-  .cover{align-items:center;justify-content:flex-start;text-align:center;padding-top:3.2%;
+  .cover{align-items:center;justify-content:flex-start;text-align:center;padding-top:4rem;
     background-image:linear-gradient(180deg,rgba(253,250,242,.86) 0%,rgba(253,250,242,.62) 34%,rgba(253,250,242,.06) 62%,rgba(253,250,242,0) 78%),url("assets/bg-cover.webp");
     background-size:cover;background-position:center bottom}
   .cover .hint{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);border-radius:99px;
@@ -291,7 +310,7 @@
 
   .teacher-note{margin-top:auto;background:#fff8e6;border:1px dashed var(--gold);border-radius:10px;padding:.6rem .9rem;font-size:.86rem;color:#7a5c14;line-height:1.65}
   .teacher-note b{color:var(--red)}
-  @media print{ header.topbar,nav.bottombar,.overview{display:none!important} .stage-wrap{position:static} .stage{box-shadow:none} .slide{display:flex!important;position:relative;page-break-after:always;min-height:90vh} .step{opacity:1;filter:none;pointer-events:auto} }
+  @media print{ header.topbar,nav.bottombar,.overview,.rotate-hint{display:none!important} .stage-wrap{position:static} .stage{box-shadow:none;width:100%;height:auto} .slide{display:flex!important;position:relative;page-break-after:always;min-height:90vh;padding:3.6% 4.6%} .step{opacity:1;filter:none;pointer-events:auto} }
 </style>
 </head>
 <body>
@@ -306,6 +325,7 @@
   </div>
   <button class="tbtn" id="ovBtn" type="button">总览</button>
   <button class="tbtn" id="fsBtn" type="button">全屏</button>
+  <a class="tbtn dl" id="pptDl" href="assets/yi-du-shu-ke-jian.pptx" download="忆读书-互动课件.pptx" title="下载 37 页 PPT 课件（约 2.1 MB）">⬇ 下载 PPT</a>
 </header>
 
 <div class="stage-wrap">
@@ -609,12 +629,16 @@
   </div>
 </div>
 
+<div class="rotate-hint">📱 把手机横过来，课件会铺满整个屏幕</div>
+
 <nav class="bottombar">
   <button class="nav-btn ghost" id="prevBtn" type="button">← 上一页</button>
   <div class="dots" id="dots"></div>
   <span class="pageno" id="pageNo">1 / 15</span>
   <button class="nav-btn" id="nextBtn" type="button">下一页 →</button>
 </nav>
+
+<div class="dl-toast" id="dlToast" role="status"></div>
 
 <div class="overview" id="overview">
   <button class="tbtn ov-close" id="ovClose" type="button">关闭 ✕</button>
@@ -956,6 +980,31 @@
   });
   document.getElementById('finishBtn').addEventListener('click', function(){
     document.getElementById('finishMsg').textContent = '🎉 读书好，多读书，读好书——下课！';
+  });
+
+  /* 下载 PPT：真实 .pptx 文件随课件一起发布；先探活，成功才触发下载，失败给明确提示 */
+  var pptDl = document.getElementById('pptDl');
+  var dlToast = document.getElementById('dlToast');
+  var dlToastTimer = null;
+  function showDlToast(html, ms){
+    dlToast.innerHTML = html;
+    dlToast.classList.add('show');
+    clearTimeout(dlToastTimer);
+    dlToastTimer = setTimeout(function(){ dlToast.classList.remove('show'); }, ms || 6000);
+  }
+  /* 页面打开时先探活一次：文件在，点击就走浏览器原生下载（真实手势，必定触发）；
+     文件不在，点击时拦下并给出明确提示，绝不无声无息。 */
+  var pptOk = null;
+  fetch(pptDl.getAttribute('href'), { method: 'GET', headers: { 'Range': 'bytes=0-0' } })
+    .then(function(resp){ pptOk = resp.ok || resp.status === 206; })
+    .catch(function(){ pptOk = false; });
+  pptDl.addEventListener('click', function(e){
+    if (pptOk === false){
+      e.preventDefault();
+      showDlToast('<b>PPT 文件暂时取不到。</b><br>请检查网络后重试；如果还是不行，先用这个网页版上课，或联系制作方重新发送 PPT 文件。', 10000);
+      return;
+    }
+    showDlToast('<b>PPT 已开始下载</b>（37 页，约 2.1 MB）。<br>下载完成后打开文件，在<b>放映模式</b>下点生字、多音字、时间轴，可跳转到详解页再返回。');
   });
 
   go(0);
